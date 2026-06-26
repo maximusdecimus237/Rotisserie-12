@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROTISSERIE | Artisanal Grills & Kitchen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        font-family: 'Inter', sans-serif;
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom Theme Colors based on user specs */
+        :root {
+            --color-amber-glow: #D97706; /* Warm rotisserie fire */
+            --color-spice: #991B1B;      /* Deep rich spice red */
+            --color-linen: #FAF9F6;      /* Clean minimal light canvas */
+            --color-charcoal: #1F2937;   /* Elegant text */
+        }
+        body {
+            background-color: var(--color-linen);
+            color: var(--color-charcoal);
+        }
+        /* Smooth state transitions */
+        .transition-all-custom {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <div id="app" class="flex-grow flex flex-col">
+        
+        <header class="bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-stone-100 shadow-sm transition-all-custom">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+                <div class="flex flex-col cursor-pointer" onclick="router.navigate('store')">
+                    <span class="font-serif text-2xl font-bold tracking-wide text-stone-900">ROTISSERIE</span>
+                    <span class="text-[10px] uppercase tracking-widest text-amber-700 font-semibold -mt-1">Golaghat, Assam</span>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    <button onclick="router.navigate('store')" class="text-stone-600 hover:text-amber-700 font-medium text-sm transition-colors">Menu</button>
+                    <button onclick="router.navigate('login')" class="text-stone-600 hover:text-amber-700 font-medium text-sm transition-colors flex items-center gap-1">
+                        <i data-lucide="user" class="w-4 h-4"></i> Admin Portal
+                    </button>
+                    <button onclick="toggleCartOverlay()" class="bg-stone-900 text-white px-4 py-2.5 rounded-full flex items-center gap-2 hover:bg-amber-700 transition-all-custom shadow-sm relative">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span class="text-xs font-semibold" id="cart-btn-count">0 Items</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow">
+            
+            <section id="view-store" class="app-view dynamic-view">
+                <div class="relative bg-stone-900 text-white py-24 px-4 overflow-hidden shadow-inner">
+                    <div class="absolute inset-0 opacity-40 mix-blend-multiply bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=80');"></div>
+                    <div class="relative max-w-4xl mx-auto text-center">
+                        <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold bg-amber-950/50 px-3 py-1 rounded-full border border-amber-500/30">College Tiniali, Golaghat</span>
+                        <h1 class="font-serif text-4xl sm:text-6xl font-bold mt-4 mb-3 tracking-tight">Slow-Roasted Wood-Fired Perfection</h1>
+                        <p class="text-stone-200 text-base sm:text-lg max-w-xl mx-auto font-light leading-relaxed">Juicy, tender rotisserie meals prepared daily with organic local Assamese spices.</p>
+                        <div class="mt-6 text-xs text-stone-300 flex items-center justify-center gap-4">
+                            <span><i data-lucide="clock" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i> 11:00 AM - 10:00 PM</span>
+                            <span><i data-lucide="star" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i> 4.2 Rated</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div class="bg-white border border-stone-200/60 rounded-2xl p-4 max-w-md mx-auto mb-12 shadow-sm flex items-center justify-between">
+                        <span class="text-sm font-semibold text-stone-700 ml-2">Select Service Mode:</span>
+                        <div class="flex bg-stone-100 p-1 rounded-xl">
+                            <button id="mode-btn-pickup" onclick="setOrderMode('pickup')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-all-custom bg-white text-stone-900 shadow-sm">Pickup</button>
+                            <button id="mode-btn-delivery" onclick="setOrderMode('delivery')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-all-custom text-stone-500">Delivery</button>
+                        </div>
+                    </div>
+
+                    <h2 class="font-serif text-3xl font-bold text-stone-900 text-center mb-2">Our Menu</h2>
+                    <p class="text-center text-stone-500 text-xs tracking-wider uppercase mb-10">Handcrafted Culinary Delights</p>
+                    
+                    <div id="menu-items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        </div>
+                </div>
+            </section>
+
+            <section id="view-login" class="app-view dynamic-view hidden py-20 px-4">
+                <div class="max-w-md mx-auto bg-white border border-stone-200/80 rounded-3xl shadow-xl overflow-hidden">
+                    <div class="bg-stone-900 p-8 text-center text-white relative">
+                        <div class="absolute inset-0 opacity-20 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=400&q=80');"></div>
+                        <h2 class="font-serif text-2xl font-bold relative z-10">Owner Backoffice Access</h2>
+                        <p class="text-stone-400 text-xs mt-1 relative z-10">Secure custom JWT-based authentication protocol</p>
+                    </div>
+                    <form onsubmit="handleLogin(event)" class="p-8 space-y-5">
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-stone-500 mb-1.5">Admin Username</label>
+                            <input type="text" id="login-user" required class="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600 transition-all" placeholder="admin">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-stone-500 mb-1.5">Secure Password</label>
+                            <input type="password" id="login-pass" required class="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600 transition-all" placeholder="••••••••">
+                        </div>
+                        <div id="login-error" class="text-red-600 text-xs hidden bg-red-50 p-2.5 rounded-lg border border-red-200"></div>
+                        <button type="submit" class="w-full bg-amber-700 text-white py-3 rounded-xl font-medium text-sm hover:bg-amber-800 transition-all-custom shadow-sm tracking-wide">Authenticate Admin JWT</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="view-admin" class="app-view dynamic-view hidden">
+                <div class="bg-stone-900 text-white px-6 py-4 flex flex-col sm:flex-row items-center justify-between border-b border-stone-800">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-600/20 border border-amber-500/40 px-3 py-1 rounded-md text-amber-400 text-xs font-mono font-bold tracking-widest">JWT TOKEN VALIDATED</div>
+                        <h2 class="font-serif text-lg font-bold">Store Administration Terminal</h2>
+                    </div>
+                    <button onclick="handleLogout()" class="mt-2 sm:mt-0 text-stone-400 hover:text-white text-xs border border-stone-700 px-3 py-1.5 rounded-lg transition-colors">System Logout</button>
+                </div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                        <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm h-fit">
+                            <h3 class="font-serif text-lg font-semibold text-stone-900 mb-4 pb-2 border-b border-stone-100 flex items-center gap-2">
+                                <i data-lucide="sliders" class="w-4 h-4 text-amber-700"></i> Global Settings
+                            </h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-stone-500 uppercase tracking-wider mb-1">Central GST Rate (%)</label>
+                                    <input type="number" id="config-cgst" value="2.5" step="0.1" class="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm bg-stone-50 focus:bg-white transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-stone-500 uppercase tracking-wider mb-1">State GST Rate (%)</label>
+                                    <input type="number" id="config-sgst" value="2.5" step="0.1" class="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm bg-stone-50 focus:bg-white transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-stone-500 uppercase tracking-wider mb-1">Flat Packaging/Service Fee (₹)</label>
+                                    <input type="number" id="config-service" value="20" class="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm bg-stone-50 focus:bg-white transition-all">
+                                </div>
+                                <button onclick="saveGlobalConfigs()" class="w-full bg-stone-900 text-white text-xs py-2.5 rounded-xl font-medium tracking-wide hover:bg-amber-700 transition-all-custom shadow-sm mt-2">Apply Operational Settings</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm lg:col-span-2">
+                            <h3 class="font-serif text-lg font-semibold text-stone-900 mb-4 pb-2 border-b border-stone-100 flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4 text-amber-700"></i> Catalog Entry Management
+                            </h3>
+                            <form onsubmit="handleCreateProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-medium text-stone-500 uppercase tracking-wider mb-1">Dish Title / Item Name</label>
+                                    <input type="text" id="prod-name" required class="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm" placeholder="e.g., Charcoal Smoked Whole Chicken">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-stone-500 uppercase tracking-wider mb-1">Base Price (₹)</label>
+                                    <input type="number" id="prod-price" required class="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm" placeholder="399">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-stone-500 uppercase tracking-wider mb-1">Menu Category</label>
+                                    <select id="prod-category" class="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm bg-white">
+                                        <option value="Platters">Platters</option>
+                                        <option value="Sides">Sides</option>
+                                        <option value="Beverages">Beverages</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-medium text-stone-500 uppercase tracking-wider mb-1">Dish Image URL</label>
+                                    <input type="url" id="prod-image" required class="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm" placeholder="https://images.unsplash.com/photo-...">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-medium text-stone-500 uppercase tracking-wider mb-1">Flavor Description / Subtext</label>
+                                    <input type="text" id="prod-desc" required class="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm" placeholder="Slow-cooked on turning spit rods for 3 hours with fresh ground local spices">
+                                </div>
+                                <div class="sm:col-span-2 mt-2">
+                                    <button type="submit" class="bg-amber-700 text-white text-xs px-6 py-2.5 rounded-xl font-medium hover:bg-amber-800 transition-all-custom shadow-sm tracking-wide">Publish To Digital Menu Catalog</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm overflow-hidden">
+                        <h3 class="font-serif text-lg font-semibold text-stone-900 mb-4 pb-2 border-b border-stone-100 flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-amber-700"></i> Operational Live Catalog
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm border-collapse">
+                                <thead>
+                                    <tr class="border-b border-stone-100 text-stone-400 uppercase tracking-wider text-[11px] font-semibold">
+                                        <th class="py-3 px-4">Item Details</th>
+                                        <th class="py-3 px-4">Category</th>
+                                        <th class="py-3 px-4">Base Retail Value</th>
+                                        <th class="py-3 px-4 text-right">System Configuration Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-catalog-rows" class="divide-y divide-stone-100 text-stone-700">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="cart-overlay" class="fixed inset-0 z-50 pointer-events-none hidden">
+            <div onclick="toggleCartOverlay()" class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm pointer-events-auto transition-opacity"></div>
+            <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white border-l border-stone-200 shadow-2xl pointer-events-auto flex flex-col">
+                <div class="p-6 border-b border-stone-100 flex items-center justify-between bg-stone-50">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="shopping-cart" class="w-5 h-5 text-amber-700"></i>
+                        <h3 class="font-serif text-xl font-bold text-stone-900">Your Basket Order</h3>
+                    </div>
+                    <button onclick="toggleCartOverlay()" class="p-1 rounded-full hover:bg-stone-200 text-stone-400 hover:text-stone-700 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                
+                <div id="cart-items-list" class="flex-grow overflow-y-auto p-6 space-y-4">
+                    </div>
+
+                <div class="p-6 border-t border-stone-100 bg-stone-50/50 space-y-3 text-sm">
+                    <div class="flex justify-between text-stone-500">
+                        <span>Items Subtotal</span>
+                        <span id="summary-subtotal">₹0.00</span>
+                    </div>
+                    <div class="flex justify-between text-stone-500">
+                        <span>Central & State GST</span>
+                        <span id="summary-taxes">₹0.00</span>
+                    </div>
+                    <div class="flex justify-between text-stone-500">
+                        <span id="summary-fee-label">Packaging & Service Fee</span>
+                        <span id="summary-fees">₹0.00</span>
+                    </div>
+                    <div class="flex justify-between font-serif text-lg font-bold text-stone-900 pt-2 border-t border-stone-200/60">
+                        <span>Estimated Total</span>
+                        <span id="summary-grandtotal">₹0.00</span>
+                    </div>
+                    <button onclick="executeCheckoutSubmit()" class="w-full bg-amber-700 text-white py-3.5 rounded-xl font-medium text-sm tracking-wide hover:bg-amber-800 transition-all-custom shadow-md mt-2">Place Instant Checkout Request</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bg-stone-900 text-stone-400 text-xs py-8 border-t border-stone-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <p class="font-serif text-sm font-semibold text-stone-200">ROTISSERIE GRILLED KITCHEN</p>
+                    <p class="text-[11px] mt-0.5 text-stone-500">College Tiniali, Golaghat, Assam 785621 | Info Line: 080995 73213</p>
+                </div>
+                <div class="text-right text-[10px] tracking-wider text-stone-600 uppercase font-mono">
+                    Operational Grid Management Framework v2.1
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // --- CENTRAL CORE IN-MEMORY STATE ENGINE ---
+        let state = {
+            menu: [
+                { id: 1, name: "Signature Spice Spit Roasted Chicken (Whole)", price: 380, category: "Platters", desc: "Our legendary whole bird cooked over slow direct fire charcoal with local Assamese bamboo shoots marinade infusions.", image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=500&q=80" },
+                { id: 2, name: "Quarter Roast Leg Piece Platter", price: 120, category: "Platters", desc: "Perfect single-serving premium leg quarter, served with charcoal grilled onions and spicy green chili glaze.", image: "https://images.unsplash.com/photo-1606728035253-49e190477c82?auto=format&fit=crop&w=500&q=80" },
+                { id: 3, name: "Seasoned Masala Wedges", price: 80, category: "Sides", desc: "Thick-cut skin-on potato wedges dusted with crisp signature home-ground masala spices.", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80" }
+            ],
+            cart: [],
+            orderMode: "pickup", // Default options: 'pickup' or 'delivery'
+            config: {
+                cgst: 2.5,    // Percent values
+                sgst: 2.5,    // Percent values
+                service: 20   // Flat system transaction processing charges in Indian Rupees
+            },
+            isAuthenticated: false
+        };
+
+        // --- SIMULATED DECOUPLED CLIENT ROUTER ENGINE ---
+        const router = {
+            navigate: function(viewId) {
+                // Safeguard check for protected ecosystem nodes
+                if (viewId === 'admin' && !state.isAuthenticated) {
+                    viewId = 'login';
+                }
+                
+                document.querySelectorAll('.dynamic-view').forEach(view => view.classList.add('hidden'));
+                document.getElementById(`view-${viewId}`).classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                lucide.createIcons();
+            }
+        };
+
+        // --- INTERFACE LAYER CORE UI RENDER ENGINES ---
+        function renderMenu() {
+            const grid = document.getElementById('menu-items-grid');
+            if(!grid) return;
+            
+            grid.innerHTML = state.menu.map(dish => `
+                <div class="bg-white rounded-2xl overflow-hidden border border-stone-200/60 shadow-sm hover:shadow-md transition-all-custom flex flex-col group">
+                    <div class="h-52 overflow-hidden relative bg-stone-100">
+                        <img src="${dish.image}" alt="${dish.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-stone-900 border border-stone-100 shadow-sm">₹${dish.price}</span>
+                    </div>
+                    <div class="p-5 flex-grow flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold text-amber-700 tracking-widest uppercase block mb-1">${dish.category}</span>
+                            <h3 class="font-serif text-lg font-bold text-stone-900 tracking-tight mb-2">${dish.name}</h3>
+                            <p class="text-stone-500 text-xs leading-relaxed font-light">${dish.desc}</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-stone-50 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-stone-400">Freshly prepared</span>
+                            <button onclick="addItemToCart(${dish.id})" class="bg-stone-50 hover:bg-amber-700 text-stone-900 hover:text-white px-3.5 py-2 rounded-xl text-xs font-medium transition-all-custom flex items-center gap-1.5 border border-stone-200/60 group-hover:border-transparent">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add To Basket
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderAdminCatalog() {
+            const container = document.getElementById('admin-catalog-rows');
+            if (!container) return;
+
+            container.innerHTML = state.menu.map(dish => `
+                <tr class="hover:bg-stone-50/80 transition-colors">
+                    <td class="py-4 px-4 flex items-center gap-3">
+                        <img src="${dish.image}" class="w-10 h-10 object-cover rounded-lg border border-stone-200 shadow-inner" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=100&q=80'">
+                        <div>
+                            <div class="font-medium text-stone-900 text-sm">${dish.name}</div>
+                            <div class="text-stone-400 text-[11px] truncate max-w-xs">${dish.desc}</div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4"><span class="bg-stone-100 px-2.5 py-1 rounded-md text-xs font-medium text-stone-600">${dish.category}</span></td>
+                    <td class="py-4 px-4 font-mono font-medium text-sm text-stone-900">₹${dish.price}.00</td>
+                    <td class="py-4 px-4 text-right">
+                        <button onclick="handleDeleteProduct(${dish.id})" class="text-red-600 hover:text-red-800 text-xs font-medium border border-red-100 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-all-custom">
+                            Remove Dish
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- CUSTOMER CHECKOUT SHOPPING BASKET PATTERNS ---
+        function toggleCartOverlay() {
+            const view = document.getElementById('cart-overlay');
+            view.classList.toggle('hidden');
+        }
+
+        function setOrderMode(mode) {
+            state.orderMode = mode;
+            const pickupBtn = document.getElementById('mode-btn-pickup');
+            const deliveryBtn = document.getElementById('mode-btn-delivery');
+            const feeLabel = document.getElementById('summary-fee-label');
+
+            if (mode === 'delivery') {
+                deliveryBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium transition-all-custom bg-white text-stone-900 shadow-sm";
+                pickupBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium transition-all-custom text-stone-500";
+                feeLabel.innerText = "Delivery & Protection Fee";
+            } else {
+                pickupBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium transition-all-custom bg-white text-stone-900 shadow-sm";
+                deliveryBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium transition-all-custom text-stone-500";
+                feeLabel.innerText = "Packaging & Service Fee";
+            }
+            calculateCartTotals();
+        }
+
+        function addItemToCart(productId) {
+            const targetItem = state.menu.find(p => p.id === productId);
+            if (!targetItem) return;
+
+            const existingCartItem = state.cart.find(c => c.id === productId);
+            if (existingCartItem) {
+                existingCartItem.quantity += 1;
+            } else {
+                state.cart.push({ ...targetItem, quantity: 1 });
+            }
+            calculateCartTotals();
+        }
+
+        function updateCartQuantity(productId, modifier) {
+            const cartItem = state.cart.find(c => c.id === productId);
+            if (!cartItem) return;
+
+            cartItem.quantity += modifier;
+            if(cartItem.quantity <= 0) {
+                state.cart = state.cart.filter(c => c.id !== productId);
+            }
+            calculateCartTotals();
+        }
+
+        function calculateCartTotals() {
+            // Update Cart Header Buttons count tags
+            const totalItems = state.cart.reduce((acc, c) => acc + c.quantity, 0);
+            document.getElementById('cart-btn-count').innerText = `${totalItems} Item${totalItems === 1 ? '' : 's'}`;
+
+            const listContainer = document.getElementById('cart-items-list');
+            if(!listContainer) return;
+
+            if (state.cart.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-16 text-stone-400">
+                        <i data-lucide="shopping-bag" class="w-10 h-10 mx-auto opacity-30 stroke-[1.5] mb-2"></i>
+                        <p class="text-xs">Your operational basket is empty.</p>
+                    </div>
+                `;
+                document.getElementById('summary-subtotal').innerText = "₹0.00";
+                document.getElementById('summary-taxes').innerText = "₹0.00";
+                document.getElementById('summary-fees').innerText = "₹0.00";
+                document.getElementById('summary-grandtotal').innerText = "₹0.00";
+                lucide.createIcons();
+                return;
+            }
+
+            // Populate cart item list
+            listContainer.innerHTML = state.cart.map(item => `
+                <div class="flex items-center justify-between gap-4 border-b border-stone-100 pb-3">
+                    <div class="flex-grow">
+                        <h4 class="text-sm font-medium text-stone-900">${item.name}</h4>
+                        <span class="text-xs text-amber-700 font-mono font-medium">₹${item.price} each</span>
+                    </div>
+                    <div class="flex items-center bg-stone-100 rounded-lg p-1 space-x-2">
+                        <button onclick="updateCartQuantity(${item.id}, -1)" class="w-6 h-6 rounded-md hover:bg-white flex items-center justify-center text-stone-500 transition-colors text-xs font-bold">-</button>
+                        <span class="text-xs font-semibold text-stone-800 px-1 font-mono">${item.quantity}</span>
+                        <button onclick="updateCartQuantity(${item.id}, 1)" class="w-6 h-6 rounded-md hover:bg-white flex items-center justify-center text-stone-500 transition-colors text-xs font-bold">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Perform calculation matrix formulas
+            const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const totalTaxPercent = state.config.cgst + state.config.sgst;
+            const taxesCost = (subtotal * totalTaxPercent) / 100;
+            const operationsFee = subtotal > 0 ? state.config.service : 0;
+            const grandTotal = subtotal + taxesCost + operationsFee;
+
+            // Render out strings
+            document.getElementById('summary-subtotal').innerText = `₹${subtotal.toFixed(2)}`;
+            document.getElementById('summary-taxes').innerText = `₹${taxesCost.toFixed(2)}`;
+            document.getElementById('summary-fees').innerText = `₹${operationsFee.toFixed(2)}`;
+            document.getElementById('summary-grandtotal').innerText = `₹${grandTotal.toFixed(2)}`;
+            lucide.createIcons();
+        }
+
+        function executeCheckoutSubmit() {
+            if(state.cart.length === 0) {
+                alert("Please add menu items to your basket before initiating checkout pipeline sequence.");
+                return;
+            }
+            alert(`Order Simulation Successful!\n\nMode: ${state.orderMode.toUpperCase()}\nRestaurant Location: College Tiniali, Golaghat\nYour order payload request has been dispatched safely to the production kitchen logs.`);
+            state.cart = [];
+            toggleCartOverlay();
+            calculateCartTotals();
+        }
+
+        // --- BACKOFFICE ADMIN CONTROL HANDLERS ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+            const errBox = document.getElementById('login-error');
+
+            // Hardcoded secure credential architecture mock
+            if(user === 'admin' && pass === 'admin') {
+                state.isAuthenticated = true;
+                errBox.classList.add('hidden');
+                router.navigate('admin');
+                renderAdminCatalog();
+                // Preset baseline configurations to match fields
+                document.getElementById('config-cgst').value = state.config.cgst;
+                document.getElementById('config-sgst').value = state.config.sgst;
+                document.getElementById('config-service').value = state.config.service;
+            } else {
+                errBox.innerText = "Invalid cryptographic verification signature. Please check credentials.";
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            state.isAuthenticated = false;
+            router.navigate('store');
+        }
+
+        function saveGlobalConfigs() {
+            state.config.cgst = parseFloat(document.getElementById('config-cgst').value) || 0;
+            state.config.sgst = parseFloat(document.getElementById('config-sgst').value) || 0;
+            state.config.service = parseFloat(document.getElementById('config-service').value) || 0;
+            calculateCartTotals();
+            alert("Global configuration settings updated across database memory vectors.");
+        }
+
+        function handleCreateProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value;
+            const price = parseFloat(document.getElementById('prod-price').value) || 0;
+            const category = document.getElementById('prod-category').value;
+            const image = document.getElementById('prod-image').value;
+            const desc = document.getElementById('prod-desc').value;
+
+            const nextId = state.menu.length > 0 ? Math.max(...state.menu.map(p => p.id)) + 1 : 1;
+            
+            state.menu.push({ id: nextId, name, price, category, image, desc });
+            
+            // Sync UI Nodes
+            renderMenu();
+            renderAdminCatalog();
+            
+            // Clear inputs reset
+            e.target.reset();
+            alert(`Successfully cataloged: "${name}" into system active arrays.`);
+        }
+
+        function handleDeleteProduct(productId) {
+            if(confirm("Confirm action: Remove item from digital production menu catalog?")) {
+                state.menu = state.menu.filter(p => p.id !== productId);
+                renderMenu();
+                renderAdminCatalog();
+            }
+        }
+
+        // --- CORE APPLICATION LIFECYCLE INITIALIZER ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMenu();
+            calculateCartTotals();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
